@@ -1,0 +1,88 @@
+# Elite Ludo - UI Design Specification (Pencil Design File)
+
+## 1. Visual Style & Theme
+- **Style:** High-fidelity 2D / 2.5D Isometric
+- **Theme:** Premium / Elite / Gold & Dark
+- **Color Palette:**
+  - Background: #0B0E11 (Deep Black-Blue)
+  - Primary (Gold): #D4AF37 (Metallic Gold)
+  - Secondary (Green): #2E7D32 (Play Button)
+  - Accents (Purple): #1A1A2E (Shop elements)
+  - Text (Gold): #FFD700
+  - Text (White): #FFFFFF
+- **Typography:**
+  - Headlines: 'Russo One', Serif, Bold (for Logo/Titles)
+  - Body: 'Inter', 'Chakra Petch', Sans-Serif (for Buttons/Stats)
+
+## 2. Global Elements (Logo)
+- **File:** [elitelogo.jpeg](file:///d:/projects/eliteludoapp/elitelogo.jpeg)
+- **Placement:** Central Hero Section, Header, Loading Screen.
+- **Design:** Intricate gold emblem with a crown, shield, and Ludo board.
+
+## 3. Main Dashboard (Home Screen)
+- **Layout:** Mobile-first, vertical scrollable layout.
+- **Reference:** [eliteui.jpeg](file:///d:/projects/eliteludoapp/eliteui.jpeg)
+
+### 3.1 Top Navigation Bar
+- **Left:** Settings Icon (Gear), Android/System Icon, Play/Tutorial Icon.
+- **Center:** Elite Ludo Logo (Small version).
+- **Right:** 
+  - Ludo Pass Timer: "2w 4d Ludo Pass 5" (Purple glow).
+  - Currency: "78" with "Pakistani Rupees" label (Gold icon).
+
+### 3.2 Hero Section (Logo & Board)
+- **Logo:** "ELITE LUDO" (Large, Gold).
+- **Sub-text:** "2026 Edition", "Leaderboard Ready".
+- **Visual:** 3D Ludo board on a pedestal with tokens and a die.
+- **Social Invite:** "Muhammad (Lv. 58) invites you to join a Room." (Dark pill background, Gold border).
+
+### 3.3 Primary Action Area
+- **Button:** "Play 1 on 1"
+  - Style: Large Green Gradient, Gold border, Rounded corners.
+  - Text: "Play 1 on 1" (White, Bold).
+
+### 3.4 Secondary Action Area (Leaderboards)
+- **Container:** Two horizontal boxes.
+- **Content:** "Weekly Leaderboard"
+  - Icons: Dice pairs.
+  - Timer: "1d 2h 42m" / "2d 13h 42m".
+  - Style: Dark card with Gold border.
+
+### 3.5 Shop & Meta-Game (Section: SHOP)
+- **Header:** "SHOP" (Gold, Bold).
+- **Sub-header:** "MOVIE STARS" (Blue banner, Timer: "2w 4d 17h").
+- **Currency:** "3,001,815" (Gold icon).
+- **Grid Layout:**
+  - **Action Cards:** "Play Special" (Blue), "Play Minigames" (Gold).
+  - **Victory Boxes (Chests):** 
+    - Slots: Multan (Unlock), Karachi (Open), Multan (Unlock).
+    - Design: Detailed wooden/gold chests.
+  - **Progress Card:** "Movie Stars Shop" (Dice shards: 0/2).
+  - **Collection Card:** "New Collections are Available!" (Dices button).
+  - **Special Offers:**
+    - "The Poolfather's Special" (Large Card).
+    - "Witching Hour" (Purple glow card, Timer, Dice icons).
+
+## 4. Venue Selection (Tables)
+- **Layout:** Horizontal carousel of cards.
+- **Venues:**
+  - **London Square:** Entry: 50 Coins, Blue-themed.
+  - **Dubai Palace:** Entry: 10,000 Coins, Gold/Desert-themed.
+  - **Elite Grand Stadium:** Entry: 1,000,000 Coins, Royal Purple/Stadium-themed.
+- **Card Design:** High-contrast images of the location, Gold border for 'Elite' tier.
+
+## 5. Dice Collection & Shards
+- **Rarity Colors:**
+  - Standard: Grey/Silver
+  - Rare: Blue
+  - Epic: Purple
+  - Legendary: Glowing Gold
+- **Attributes:** "Luck-o-Meter" charge visual bar.
+- **Recharge UI:** Coin icon button on high-end dice cards.
+
+## 6. UI/UX Principles
+- **Responsiveness:** All cards must be flexible (flexbox/grid).
+- **Feedback:** Hover states for all buttons (scale 1.05x, brightness +20%).
+- **Premium Feel:** Use subtle gradients, outer glows, and high-quality SVG icons (not emojis).
+- **Mobile Friendly:** Large touch targets (min 48x48px).
+- **Logo Integration:** The logo [elitelogo.jpeg](file:///d:/projects/eliteludoapp/elitelogo.jpeg) must be present on loading screens, as a watermark on the Ludo board, and in the header.
