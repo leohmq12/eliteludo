@@ -15,8 +15,9 @@ module.exports = {
         }
       },
       fontFamily: {
-        russo: ["RussoOne_400Regular"],
-        chakra: ["ChakraPetch_400Regular", "ChakraPetch_700Bold"],
+        russo: ["Cinzel_700Bold"],
+        chakra: ["Cinzel_400Regular"],
+        cinzel: ["Cinzel_400Regular"],
       }
     },
   },

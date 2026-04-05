@@ -50,7 +50,7 @@ export const Dice: React.FC<DiceProps> = ({ value, onRoll, rolling, disabled }) 
       intervalRef.current && clearInterval(intervalRef.current);
       intervalRef.current = null;
     };
-  }, [rolling, spinValue]);
+  }, [rolling, spinValue, value]);
 
   useEffect(() => {
     if (!rolling) setDisplayValue(value);

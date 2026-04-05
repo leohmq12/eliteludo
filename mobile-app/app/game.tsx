@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Dimensions, Image } from 'react-native';
+import { View, TouchableOpacity, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LudoBoard } from '@/components/LudoBoard';
 import { Dice } from '@/components/Dice';
 import { useLudoEngine, PlayerColor } from '@/hooks/useLudoEngine';
-import { Settings, Info, X, MessageCircle, Mic, Smile, RotateCcw, Play, Gift } from 'lucide-react-native';
+import { Settings, Info, X, MessageCircle, Mic, Smile, Play, Gift } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { cssInterop } from 'react-native-css-interop';
+import { Text } from '@/components/Themed';
 
 cssInterop(LinearGradient, { className: 'style' });
 cssInterop(View, { className: 'style' });
-cssInterop(Text, { className: 'style' });
 cssInterop(TouchableOpacity, { className: 'style' });
 
 const { width } = Dimensions.get('window');
@@ -42,13 +42,6 @@ export default function GameScreen() {
   const handleTokenPress = (tokenId: number) => {
     moveToken(tokenId);
     setCanRoll(true);
-  };
-
-  const playerColors = {
-    red: '#E91E63',
-    green: '#4CAF50',
-    yellow: '#FFC107',
-    blue: '#2196F3',
   };
 
   const renderProfile = (color: PlayerColor, name: string, isTop: boolean) => {

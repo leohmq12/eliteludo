@@ -3,7 +3,7 @@
  * https://docs.expo.io/guides/color-schemes/
  */
 
-import { Text as DefaultText, View as DefaultView } from 'react-native';
+import { StyleSheet, Text as DefaultText, View as DefaultView } from 'react-native';
 import { cssInterop } from 'react-native-css-interop';
 
 import Colors from '@/constants/Colors';
@@ -37,8 +37,17 @@ export function useThemeColor(
 export function Text(props: TextProps) {
   const { style, lightColor, darkColor, ...otherProps } = props;
   const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const flattenedStyle = StyleSheet.flatten(style);
+  const styleFontFamily = typeof flattenedStyle?.fontFamily === 'string' ? flattenedStyle.fontFamily : undefined;
+  const rawWeight = flattenedStyle?.fontWeight;
+  const weightNumber = typeof rawWeight === 'string' ? Number.parseInt(rawWeight, 10) : undefined;
+  const fontFamily =
+    styleFontFamily ??
+    (rawWeight === 'bold' || (Number.isFinite(weightNumber) && (weightNumber as number) >= 700)
+      ? 'Cinzel_700Bold'
+      : 'Cinzel_400Regular');
 
-  return <DefaultText style={[{ color }, style]} {...otherProps} />;
+  return <DefaultText style={[{ color, fontFamily }, style]} {...otherProps} />;
 }
 
 export function View(props: ViewProps) {

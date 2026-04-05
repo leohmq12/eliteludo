@@ -1,14 +1,14 @@
 import React, { useMemo, useRef } from 'react';
-import { View, Text, TouchableOpacity, Dimensions, Animated } from 'react-native';
+import { View, TouchableOpacity, Dimensions, Animated } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { cssInterop } from 'react-native-css-interop';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, Users, Info } from 'lucide-react-native';
+import { Text } from '@/components/Themed';
 
 cssInterop(LinearGradient, { className: 'style' });
 cssInterop(View, { className: 'style' });
-cssInterop(Text, { className: 'style' });
 cssInterop(TouchableOpacity, { className: 'style' });
 
 const { width } = Dimensions.get('window');

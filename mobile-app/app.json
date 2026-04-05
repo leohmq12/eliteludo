@@ -1,4 +1,5 @@
 {
+  "$schema": "https://docs.expo.dev/static/schemas/unversioned/app-config-schema.json",
   "expo": {
     "name": "mobile-app",
     "slug": "mobile-app",
@@ -9,7 +10,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/splash-icon.png",
+      "image": "./assets/images/elite/selected.jpeg",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },

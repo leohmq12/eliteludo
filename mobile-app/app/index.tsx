@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TouchableOpacity, View as DefaultView, Text as DefaultText, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, View as DefaultView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, View } from '@/components/Themed';
 import { Settings, Play, Info, Trophy, Timer, Dice1 as Dice, Gift, Zap, Users } from 'lucide-react-native';
@@ -33,8 +33,6 @@ export default function DashboardScreen() {
     ]
   });
 
-  const [isLoading, setIsLoading] = useState(true);
-
   useEffect(() => {
     // Simulating initial fetch - ready for Supabase configuration later
     const timer = setTimeout(() => {
@@ -57,7 +55,6 @@ export default function DashboardScreen() {
           { id: 3, name: "Multan", status: "unlock" }
         ]
       });
-      setIsLoading(false);
     }, 1000);
     
     return () => clearTimeout(timer);
@@ -94,30 +91,19 @@ export default function DashboardScreen() {
 
         {/* Hero Section */}
         <View className="items-center flex-1 justify-center py-2">
-          <Text className="text-premium-gold text-3xl font-russo tracking-widest shadow-lg text-center">ELITE LUDO</Text>
-          <View className="flex-row space-x-4 mt-0.5">
-            <Text className="text-premium-gold/60 text-[9px] font-chakra">2026 Edition</Text>
-            <Text className="text-premium-gold/60 text-[9px] font-chakra">Leaderboard Ready</Text>
+          {/* Logo */}
+          <View className="items-center justify-center">
+            <View className="w-64 h-64 mt-24 bg-premium-accent rounded-2xl border-4 border-premium-gold/40 shadow-2xl overflow-hidden transform rotate-12">
+              <Image
+                source={require('../assets/images/elite/dashboard.jpeg')}
+                className="w-full h-full"
+                resizeMode="contain"
+                style={{ transform: [{ scale: 1.12 }] }}
+              />
+            </View>
           </View>
 
-          {/* Ludo Board & Pedestal Visual */}
-          <View className="mt-4 items-center justify-center">
-            <View className="w-52 h-52 bg-premium-accent rounded-2xl border-4 border-premium-gold/40 shadow-2xl items-center justify-center transform rotate-12">
-               {/* Simplified representation of the board visual */}
-               <View className="w-44 h-44 bg-premium-dark/80 rounded-lg border border-premium-gold/20 flex-wrap flex-row">
-                 {[...Array(16)].map((_, i) => (
-                   <View key={i} className="w-11 h-11 border-[0.5px] border-premium-gold/10" />
-                 ))}
-               </View>
-            </View>
-            
-            {/* Social Invite Pill */}
-            <View className="absolute bottom-[-15px] bg-premium-dark/95 px-5 py-1.5 rounded-full border border-premium-gold shadow-lg">
-              <Text className="text-white text-[10px] font-chakra">
-                <Text className="text-premium-goldLight">{userData.username} (Lv. {userData.level})</Text> invites you to join a Room.
-              </Text>
-            </View>
-          </View>
+          <Text className="mt-12 text-premium-gold text-3xl font-russo tracking-widest shadow-lg text-center">ELITE LUDO</Text>
         </View>
 
         {/* Main Action Buttons */}
@@ -128,9 +114,16 @@ export default function DashboardScreen() {
           >
             <LinearGradient
               colors={['#4ADE80', '#166534']}
-              className="rounded-xl py-3 items-center border-2 border-premium-gold/30 shadow-xl"
+              className="rounded-xl py-3 px-6 items-center border-2 border-premium-gold/30 shadow-xl flex-row justify-center gap-x-2"
             >
-              <Text className="text-white text-lg font-russo tracking-wider uppercase">Play 1 on 1</Text>
+              <Play size={18} color="#FFFFFF" />
+              <Text
+                className="text-white text-lg font-russo tracking-wide uppercase pr-1"
+                numberOfLines={1}
+                ellipsizeMode="clip"
+              >
+                {'Play 1 on 1\u200A'}
+              </Text>
             </LinearGradient>
           </TouchableOpacity>
 
@@ -139,10 +132,16 @@ export default function DashboardScreen() {
           >
             <LinearGradient
               colors={['#E9C55A', '#D4AF37']}
-              className="rounded-xl py-3 border-2 border-premium-gold/30 shadow-xl flex-row items-center justify-center gap-x-2"
+              className="rounded-xl py-3 px-6 border-2 border-premium-gold/30 shadow-xl flex-row items-center justify-center gap-x-2"
             >
             <Users size={18} color="#0B0E11" />
-            <Text className="text-premium-dark text-lg font-russo tracking-wider uppercase">Multiplayer</Text>
+            <Text
+              className="text-premium-dark text-lg font-russo tracking-wide uppercase pr-1"
+              numberOfLines={1}
+              ellipsizeMode="clip"
+            >
+              {'Multiplayer\u200A'}
+            </Text>
             </LinearGradient>
           </TouchableOpacity>
         </View>
@@ -223,7 +222,7 @@ export default function DashboardScreen() {
                  </DefaultView>
                  <DefaultView className="flex-1">
                     <Text className="text-premium-goldLight text-[8px] font-russo">Movie Stars Shop</Text>
-                    <Text className="text-slate-400 text-[6px] font-chakra leading-tight mt-0.5" numberOfLines={1}>Roll the dice in the "Poolfather" streak.</Text>
+                    <Text className="text-slate-400 text-[6px] font-chakra leading-tight mt-0.5" numberOfLines={1}>Roll the dice in the Poolfather streak.</Text>
                     <DefaultView className="w-full h-0.5 bg-slate-800 rounded-full mt-1 overflow-hidden">
                        <DefaultView className="w-1/3 h-full bg-premium-gold" />
                     </DefaultView>
