@@ -1,8 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { TouchableOpacity, Animated, Easing, View } from 'react-native';
-import { cssInterop } from 'react-native-css-interop';
-
-cssInterop(TouchableOpacity, { className: 'style' });
+import React, { useEffect, useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
+import { Canvas, Circle, RoundedRect } from '@shopify/react-native-skia';
 
 interface DiceProps {
   value: number;
@@ -11,121 +17,120 @@ interface DiceProps {
   disabled?: boolean;
 }
 
+const SIZE = 56;
+const FACE_SIZE = 46;
+const FACE_RADIUS = 10;
+const PIP_R = 3.2;
+const PIP_COLOR = '#111827';
+
+type Pip = { x: number; y: number };
+
+function getPips(value: number, size: number): Pip[] {
+  const a = size * 0.22;
+  const b = size * 0.5;
+  const c = size * 0.78;
+  const tl = { x: a, y: a };
+  const tr = { x: c, y: a };
+  const ml = { x: a, y: b };
+  const mr = { x: c, y: b };
+  const bl = { x: a, y: c };
+  const br = { x: c, y: c };
+  const mid = { x: b, y: b };
+
+  switch (value) {
+    case 1:
+      return [mid];
+    case 2:
+      return [tl, br];
+    case 3:
+      return [tl, mid, br];
+    case 4:
+      return [tl, tr, bl, br];
+    case 5:
+      return [tl, tr, mid, bl, br];
+    case 6:
+      return [tl, ml, bl, tr, mr, br];
+    default:
+      return [mid];
+  }
+}
+
 export const Dice: React.FC<DiceProps> = ({ value, onRoll, rolling, disabled }) => {
-  const [spinValue] = useState(new Animated.Value(0));
-  const loopRef = useRef<Animated.CompositeAnimation | null>(null);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [displayValue, setDisplayValue] = useState<number>(value);
+  const progress = useSharedValue(0);
 
   useEffect(() => {
     if (rolling) {
-      spinValue.setValue(0);
-      loopRef.current?.stop();
-      loopRef.current = Animated.loop(
-        Animated.timing(spinValue, {
-          toValue: 1,
-          duration: 550,
-          easing: Easing.linear,
-          useNativeDriver: true,
-        })
+      progress.value = 0;
+      progress.value = withRepeat(
+        withTiming(1, { duration: 560, easing: Easing.linear }),
+        -1,
+        false
       );
-      loopRef.current.start();
-      intervalRef.current && clearInterval(intervalRef.current);
-      intervalRef.current = setInterval(() => {
-        setDisplayValue(Math.floor(Math.random() * 6) + 1);
-      }, 70);
-    } else {
-      loopRef.current?.stop();
-      Animated.spring(spinValue, {
-        toValue: 0,
-        friction: 4,
-        useNativeDriver: true,
-      }).start();
-      intervalRef.current && clearInterval(intervalRef.current);
-      intervalRef.current = null;
-      setDisplayValue(value);
+      return;
     }
-    return () => {
-      loopRef.current?.stop();
-      intervalRef.current && clearInterval(intervalRef.current);
-      intervalRef.current = null;
+
+    cancelAnimation(progress);
+    progress.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) });
+  }, [progress, rolling]);
+
+  const faceStyle = useAnimatedStyle(() => {
+    const p = progress.value;
+    const lift = Math.sin(p * Math.PI) * -6;
+    const scale = 1 + Math.sin(p * 2 * Math.PI) * 0.06;
+    const rotateX = `${p * 720}deg`;
+    const rotateY = `${p * 540}deg`;
+
+    return {
+      transform: [{ perspective: 800 }, { translateY: lift }, { rotateX }, { rotateY }, { scale }],
+      opacity: rolling ? 0.75 : 1,
     };
-  }, [rolling, spinValue, value]);
+  }, [rolling]);
 
-  useEffect(() => {
-    if (!rolling) setDisplayValue(value);
-  }, [value, rolling]);
-
-  const rotateX = spinValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '900deg'],
-  });
-
-  const rotateY = spinValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '720deg'],
-  });
-
-  const lift = spinValue.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [0, -6, 0],
-  });
-
-  const scale = spinValue.interpolate({
-    inputRange: [0, 0.5, 1],
-    outputRange: [1, 1.06, 1],
-  });
-
-  const renderDots = () => {
-    const dotPositions = {
-      1: [4],
-      2: [0, 8],
-      3: [0, 4, 8],
-      4: [0, 2, 6, 8],
-      5: [0, 2, 4, 6, 8],
-      6: [0, 2, 3, 5, 6, 8],
-    };
-
-    const currentDots = dotPositions[displayValue as keyof typeof dotPositions] || [4];
-
-    return (
-      <View className="w-10 h-10 flex-row flex-wrap items-center justify-center">
-        {[...Array(9)].map((_, i) => (
-          <View key={i} className="w-1/3 h-1/3 items-center justify-center p-0.5">
-            {currentDots.includes(i) && (
-              <View className="w-2 h-2 rounded-full bg-black/80 shadow-sm" />
-            )}
-          </View>
-        ))}
-      </View>
-    );
-  };
+  const pips = useMemo(() => getPips(value, FACE_SIZE), [value]);
+  const isDisabled = rolling || !!disabled;
 
   return (
-    <Animated.View
-      style={{
-        transform: [
-          { perspective: 800 },
-          { translateY: lift },
-          { rotateX },
-          { rotateY },
-          { scale },
-        ],
-      }}
-    >
-      <TouchableOpacity
-        onPress={onRoll}
-        disabled={rolling || !!disabled}
-        className={`w-14 h-14 bg-white rounded-xl border border-black/15 items-center justify-center shadow-2xl ${disabled ? 'opacity-40' : ''}`}
-        activeOpacity={0.7}
-      >
-        <View className="w-12 h-12 bg-white rounded-lg items-center justify-center overflow-hidden">
-          <View className="absolute top-0 left-0 right-0 h-6 bg-black/5" />
-          <View className="absolute bottom-0 left-0 right-0 h-6 bg-black/10" />
-          <View className="absolute inset-0 border border-black/10 rounded-lg" />
-          <View style={{ opacity: rolling ? 0.3 : 1 }}>{renderDots()}</View>
-        </View>
-      </TouchableOpacity>
-    </Animated.View>
+    <Pressable onPress={onRoll} disabled={isDisabled} style={[styles.container, isDisabled && styles.disabled]}>
+      <View style={styles.shell}>
+        <Animated.View style={[styles.face, faceStyle]}>
+          <Canvas style={styles.canvas}>
+            <RoundedRect x={0} y={0} width={FACE_SIZE} height={FACE_SIZE} r={FACE_RADIUS} color="#FFFFFF" />
+            {pips.map((p, idx) => (
+              <Circle key={idx} cx={p.x} cy={p.y} r={PIP_R} color={PIP_COLOR} />
+            ))}
+          </Canvas>
+        </Animated.View>
+      </View>
+    </Pressable>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    width: SIZE,
+    height: SIZE,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabled: {
+    opacity: 0.5,
+  },
+  shell: {
+    width: FACE_SIZE,
+    height: FACE_SIZE,
+    borderRadius: FACE_RADIUS,
+    overflow: 'hidden',
+  },
+  face: {
+    width: FACE_SIZE,
+    height: FACE_SIZE,
+  },
+  canvas: {
+    width: FACE_SIZE,
+    height: FACE_SIZE,
+  },
+});

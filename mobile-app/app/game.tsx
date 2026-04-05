@@ -19,19 +19,16 @@ const BOARD_SIZE = width - 20;
 
 export default function GameScreen() {
   const router = useRouter();
-  const { tokens, currentPlayer, diceValue, rollDice, moveToken } = useLudoEngine();
+  const { tokens, currentPlayer, diceValue, phase, rollDice, moveToken } = useLudoEngine();
   const [rolling, setRolling] = useState(false);
-  const [canRoll, setCanRoll] = useState(true);
 
   useEffect(() => {
     setRolling(false);
-    setCanRoll(true);
   }, [currentPlayer]);
 
   const handleRoll = () => {
-    if (!canRoll) return;
+    if (phase !== 'await_roll' || rolling) return;
     setRolling(true);
-    setCanRoll(false);
     
     setTimeout(() => {
       rollDice();
@@ -41,7 +38,6 @@ export default function GameScreen() {
 
   const handleTokenPress = (tokenId: number) => {
     moveToken(tokenId);
-    setCanRoll(true);
   };
 
   const renderProfile = (color: PlayerColor, name: string, isTop: boolean) => {
@@ -94,7 +90,7 @@ export default function GameScreen() {
               value={isCurrent ? diceValue : 1}
               onRoll={isCurrent ? handleRoll : () => {}}
               rolling={isCurrent ? rolling : false}
-              disabled={!isCurrent || !canRoll}
+              disabled={!isCurrent || phase !== 'await_roll' || rolling}
             />
           </View>
         </View>

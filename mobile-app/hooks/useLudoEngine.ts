@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useMemo, useReducer } from 'react';
 
 export type PlayerColor = 'red' | 'green' | 'yellow' | 'blue';
 
@@ -9,119 +9,180 @@ export interface Token {
   isSafe: boolean;
 }
 
-export const useLudoEngine = () => {
-  const [tokens, setTokens] = useState<Token[]>(initialTokens());
-  const [currentPlayer, setCurrentPlayer] = useState<PlayerColor>('red');
-  const [diceValue, setDiceValue] = useState<number>(1);
-  const [consecutiveSixes, setConsecutiveSixes] = useState<number>(0);
+type Phase = 'await_roll' | 'await_move';
 
-  function initialTokens(): Token[] {
+type State = {
+  tokens: Token[];
+  currentPlayer: PlayerColor;
+  diceValue: number;
+  phase: Phase;
+  consecutiveSixes: number;
+};
+
+type Action =
+  | { type: 'ROLL'; value: number }
+  | { type: 'MOVE_TOKEN'; tokenId: number }
+  | { type: 'RESET' };
+
+export const useLudoEngine = () => {
+  const initialTokens = useMemo(() => {
     const colors: PlayerColor[] = ['red', 'green', 'yellow', 'blue'];
-    let allTokens: Token[] = [];
+    const allTokens: Token[] = [];
     colors.forEach((color, colorIdx) => {
       for (let i = 0; i < 4; i++) {
-        allTokens.push({ 
-          id: colorIdx * 4 + i, 
-          color, 
-          position: -1, 
-          isSafe: true 
+        allTokens.push({
+          id: colorIdx * 4 + i,
+          color,
+          position: -1,
+          isSafe: true,
         });
       }
     });
     return allTokens;
-  }
+  }, []);
 
-  const rollDice = () => {
-    const val = Math.floor(Math.random() * 6) + 1;
-    setDiceValue(val);
-
-    if (val === 6) {
-      if (consecutiveSixes === 2) {
-        // Three sixes - forfeit turn
-        setConsecutiveSixes(0);
-        nextTurn();
-        return val;
-      } else {
-        setConsecutiveSixes(prev => prev + 1);
-        // Player gets another roll after moving
-      }
-    } else {
-      setConsecutiveSixes(0);
-    }
-
-    const canAnyTokenMove =
-      tokens
-        .filter((t) => t.color === currentPlayer)
-        .some((t) => {
-          if (t.position === -1) return val === 6;
-          if (t.position >= 58) return false;
-          return t.position + val <= 58;
-        });
-
-    if (!canAnyTokenMove) {
-      setConsecutiveSixes(0);
-      nextTurn();
-    }
-    return val;
-  };
-
-  const moveToken = (tokenId: number) => {
-    setTokens(prevTokens => {
-      const newTokens = [...prevTokens];
-      const tokenIndex = newTokens.findIndex(t => t.id === tokenId);
-      const token = newTokens[tokenIndex];
-
-      if (token.color !== currentPlayer) return prevTokens;
-
-      // Logic for leaving base
-      if (token.position === -1) {
-        if (diceValue === 6) {
-          token.position = 0; // Starting position
-        } else {
-          return prevTokens;
-        }
-      } else {
-        const newPos = token.position + diceValue;
-        if (newPos <= 58) {
-          token.position = newPos;
-          checkCapture(token, newTokens);
-        }
-      }
-
-      if (diceValue !== 6) {
-        nextTurn();
-      }
-      
-      return newTokens;
-    });
-  };
-
-  const checkCapture = (movedToken: Token, allTokens: Token[]) => {
-    // Basic capture logic: if landing on opponent and not safe zone
-    if (isSafeZone(movedToken.position)) return;
-
-    allTokens.forEach(t => {
-      if (t.color !== movedToken.color && t.position === movedToken.position) {
-        t.position = -1; // Send back to base
-      }
-    });
-  };
+  const colors: PlayerColor[] = ['red', 'green', 'yellow', 'blue'];
 
   const isSafeZone = (pos: number) => {
     const safePositions = [0, 8, 13, 21, 26, 34, 39, 47];
     return safePositions.includes(pos);
   };
 
-  const nextTurn = () => {
-    const colors: PlayerColor[] = ['red', 'green', 'yellow', 'blue'];
-    const nextIdx = (colors.indexOf(currentPlayer) + 1) % 4;
-    setCurrentPlayer(colors[nextIdx]);
+  const canTokenMove = (token: Token, diceValue: number) => {
+    if (token.position === -1) return diceValue === 6;
+    if (token.position >= 58) return false;
+    return token.position + diceValue <= 58;
+  };
+
+  const checkCapture = (movedToken: Token, allTokens: Token[]) => {
+    if (isSafeZone(movedToken.position)) return;
+    allTokens.forEach((t) => {
+      if (t.color !== movedToken.color && t.position === movedToken.position) {
+        t.position = -1;
+      }
+    });
+  };
+
+  const nextPlayer = (player: PlayerColor) => {
+    const nextIdx = (colors.indexOf(player) + 1) % colors.length;
+    return colors[nextIdx];
+  };
+
+  const reducer = (state: State, action: Action): State => {
+    switch (action.type) {
+      case 'RESET':
+        return {
+          tokens: initialTokens,
+          currentPlayer: 'red',
+          diceValue: 1,
+          phase: 'await_roll',
+          consecutiveSixes: 0,
+        };
+
+      case 'ROLL': {
+        if (state.phase !== 'await_roll') return state;
+
+        const val = action.value;
+
+        if (val === 6 && state.consecutiveSixes === 2) {
+          return {
+            ...state,
+            diceValue: val,
+            phase: 'await_roll',
+            consecutiveSixes: 0,
+            currentPlayer: nextPlayer(state.currentPlayer),
+          };
+        }
+
+        const consecutiveSixes = val === 6 ? state.consecutiveSixes + 1 : 0;
+
+        const canAnyTokenMove = state.tokens
+          .filter((t) => t.color === state.currentPlayer)
+          .some((t) => canTokenMove(t, val));
+
+        if (!canAnyTokenMove) {
+          return {
+            ...state,
+            diceValue: val,
+            phase: 'await_roll',
+            consecutiveSixes: 0,
+            currentPlayer: nextPlayer(state.currentPlayer),
+          };
+        }
+
+        return {
+          ...state,
+          diceValue: val,
+          phase: 'await_move',
+          consecutiveSixes,
+        };
+      }
+
+      case 'MOVE_TOKEN': {
+        if (state.phase !== 'await_move') return state;
+
+        const tokenIndex = state.tokens.findIndex((t) => t.id === action.tokenId);
+        if (tokenIndex === -1) return state;
+        const token = state.tokens[tokenIndex];
+        if (token.color !== state.currentPlayer) return state;
+        if (!canTokenMove(token, state.diceValue)) return state;
+
+        const newTokens = state.tokens.map((t) => ({ ...t }));
+        const movedToken = newTokens[tokenIndex];
+
+        if (movedToken.position === -1) {
+          movedToken.position = 0;
+        } else {
+          movedToken.position = movedToken.position + state.diceValue;
+        }
+
+        checkCapture(movedToken, newTokens);
+
+        if (state.diceValue === 6) {
+          return {
+            ...state,
+            tokens: newTokens,
+            phase: 'await_roll',
+          };
+        }
+
+        return {
+          ...state,
+          tokens: newTokens,
+          phase: 'await_roll',
+          consecutiveSixes: 0,
+          currentPlayer: nextPlayer(state.currentPlayer),
+        };
+      }
+
+      default:
+        return state;
+    }
+  };
+
+  const [state, dispatch] = useReducer(reducer, undefined, () => ({
+    tokens: initialTokens,
+    currentPlayer: 'red' as PlayerColor,
+    diceValue: 1,
+    phase: 'await_roll' as const,
+    consecutiveSixes: 0,
+  }));
+
+  const rollDice = () => {
+    const value = Math.floor(Math.random() * 6) + 1;
+    dispatch({ type: 'ROLL', value });
+    return value;
+  };
+
+  const moveToken = (tokenId: number) => {
+    dispatch({ type: 'MOVE_TOKEN', tokenId });
   };
 
   return {
-    tokens,
-    currentPlayer,
-    diceValue,
+    tokens: state.tokens,
+    currentPlayer: state.currentPlayer,
+    diceValue: state.diceValue,
+    phase: state.phase,
     rollDice,
     moveToken,
   };
